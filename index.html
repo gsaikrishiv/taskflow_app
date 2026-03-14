@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaskFlow — A beautiful task management app with timeline and deadline alarms. Stay organized and never miss a deadline.">
+    <title>TaskFlow — Smart Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <h1>TaskFlow</h1>
+            </div>
+            <p class="tagline">Stay organized. Never miss a deadline.</p>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="container">
+
+        <!-- — Stats Bar — -->
+        <section class="stats-bar" id="statsBar">
+            <div class="stat-card" data-filter="all">
+                <span class="stat-number" id="statTotal">0</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat-card" data-filter="active">
+                <span class="stat-number" id="statActive">0</span>
+                <span class="stat-label">Active</span>
+            </div>
+            <div class="stat-card" data-filter="completed">
+                <span class="stat-number" id="statCompleted">0</span>
+                <span class="stat-label">Done</span>
+            </div>
+            <div class="stat-card stat-card--urgent" data-filter="overdue">
+                <span class="stat-number" id="statOverdue">0</span>
+                <span class="stat-label">Overdue</span>
+            </div>
+        </section>
+
+        <!-- — Add Task Form — -->
+        <section class="add-task-section glass-card" id="addTaskSection">
+            <h2 class="section-title">
+                <span class="section-icon">➕</span> New Task
+            </h2>
+            <form id="taskForm" class="task-form">
+                <div class="form-row">
+                    <div class="form-group form-group--wide">
+                        <label for="taskName">Task Name *</label>
+                        <input type="text" id="taskName" placeholder="What do you need to do?" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group form-group--wide">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" placeholder="Add some details..." rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDeadline">Deadline *</label>
+                        <input type="datetime-local" id="taskDeadline" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="addTaskBtn">
+                    <span class="btn-icon">🚀</span> Add Task
+                </button>
+            </form>
+        </section>
+
+        <!-- — Timeline — -->
+        <section class="timeline-section glass-card" id="timelineSection">
+            <h2 class="section-title">
+                <span class="section-icon">📊</span> Timeline
+            </h2>
+            <div class="timeline-container" id="timelineContainer">
+                <p class="empty-state">Add a task to see your timeline!</p>
+            </div>
+        </section>
+
+        <!-- — Task List — -->
+        <section class="task-list-section glass-card" id="taskListSection">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="section-icon">📋</span> Tasks
+                </h2>
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="active">Active</button>
+                    <button class="filter-tab" data-filter="completed">Completed</button>
+                    <button class="filter-tab" data-filter="overdue">Overdue</button>
+                </div>
+            </div>
+            <div class="task-list" id="taskList">
+                <p class="empty-state" id="emptyState">No tasks yet — add one above! 🎯</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== EDIT MODAL ===== -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal glass-card">
+            <div class="modal-header">
+                <h2>✏️ Edit Task</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <form id="editForm" class="task-form">
+                <input type="hidden" id="editTaskId">
+                <div class="form-group">
+                    <label for="editName">Task Name *</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <textarea id="editDescription" rows="2"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPriority">Priority</label>
+                        <select id="editPriority">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDeadline">Deadline *</label>
+                        <input type="datetime-local" id="editDeadline" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== ALARM OVERLAY ===== -->
+    <div class="alarm-overlay" id="alarmOverlay">
+        <div class="alarm-modal glass-card">
+            <div class="alarm-pulse"></div>
+            <span class="alarm-icon">🔔</span>
+            <h2>Deadline Reached!</h2>
+            <p class="alarm-task-name" id="alarmTaskName"></p>
+            <button class="btn btn-primary" id="dismissAlarm">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- ===== DELETE CONFIRMATION MODAL ===== -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal glass-card delete-confirm-modal">
+            <span class="delete-confirm-icon">🗑️</span>
+            <h2>Delete Task?</h2>
+            <p class="delete-confirm-name" id="deleteTaskName"></p>
+            <p class="delete-confirm-warning">This action cannot be undone.</p>
+            <div class="delete-confirm-actions">
+                <button class="btn btn-cancel" id="cancelDelete">Cancel</button>
+                <button class="btn btn-danger" id="confirmDelete">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="app-footer">
+        <p>Built with ❤️ by Sai &bull; TaskFlow v1.0</p>
+    </footer>
+
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+</html>
